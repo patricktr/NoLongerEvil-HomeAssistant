@@ -36,6 +36,7 @@ async def async_setup_entry(
     for device in coordinator.devices.values():
         entities.extend([
             NLETemperatureSensor(coordinator, device),
+            NLEHumiditySensor(coordinator, device),
             NLETargetTemperatureSensor(coordinator, device),
             NLEHVACActionSensor(coordinator, device),
             NLELastUpdateSensor(coordinator, device),
@@ -68,6 +69,32 @@ class NLETemperatureSensor(NLEEntity, SensorEntity):
         if status is None:
             return None
         return status.current_temperature
+
+
+class NLEHumiditySensor(NLEEntity, SensorEntity):
+    """Representation of a No Longer Evil humidity sensor."""
+
+    _attr_device_class = SensorDeviceClass.HUMIDITY
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_name = "Current humidity"
+
+    def __init__(
+        self,
+        coordinator: NLEDataUpdateCoordinator,
+        device: NLEDevice,
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(coordinator, device)
+        self._attr_unique_id = f"{device.id}_humidity"
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the current humidity."""
+        status = self.device_status
+        if status is None:
+            return None
+        return getattr(status, "current_humidity", None)
 
 
 class NLETargetTemperatureSensor(NLEEntity, SensorEntity):

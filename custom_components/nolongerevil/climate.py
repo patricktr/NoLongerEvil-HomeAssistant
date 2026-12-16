@@ -142,6 +142,14 @@ class NLEClimate(NLEEntity, ClimateEntity):
         return status.current_temperature
 
     @property
+    def current_humidity(self) -> float | None:
+        """Return the current humidity."""
+        status = self.device_status
+        if status is None:
+            return None
+        return getattr(status, "current_humidity", None)
+
+    @property
     def target_temperature(self) -> float | None:
         """Return the target temperature."""
         status = self.device_status
