@@ -110,6 +110,7 @@ class NLEDeviceStatus:
         self.name = data.get("name")
 
         self.current_temperature = data.get("current_temperature")
+        self.current_humidity: float | None = data.get("humidity")
         self.target_temperature = data.get("target_temperature")
         # Control API modes are heat | cool | range | off | emergency. The
         # hvac_mode property maps range -> heat-cool and emergency -> heat.
@@ -223,6 +224,11 @@ class NLEDeviceStatus:
             self.can_heat,
             self.can_cool,
             list(shared_data.keys()),
+        )
+
+        # Current humidity is reported in the device bucket, not shared
+        self.current_humidity: float | None = (
+            device_data.get("current_humidity") if isinstance(device_data, dict) else None
         )
 
         # Device settings
